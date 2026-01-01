@@ -6,6 +6,7 @@
 #include <TaskScheduler.h>
 #include <WiFi.h>
 #include <ArduinoNvs.h>
+#include <WebServer.h>
 
 // Task function declarations
 void connectivity_task();
@@ -16,5 +17,13 @@ void BLE_task();
 
 // Scheduler instance
 Scheduler ts;
+WebServer server(80);
+
+//boolean declarations
+bool inAPMode = false;
+bool is_wifi_initialized = false;
+
+//int declarations
+int wait_for_10_seconds = 0;
 
 #endif // INCLUDES_H
