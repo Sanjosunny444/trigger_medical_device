@@ -24,33 +24,3 @@ void setup() {
 void loop() {
     ts.execute();  // Must be called to run enabled tasks
 }
-
-// === Task Implementations ===
-
-void connectivity_task() {
-    Serial.println("connectivity_task running");
-    // Coordination logic (e.g., check overall connectivity state)
-}
-
-void wifi_task() {
-    Serial.println("wifi_task running");
-    // Example: Reconnect if WiFi drops
-    if (WiFi.status() != WL_CONNECTED) {
-        // WiFi.reconnect(); or custom logic
-    }
-}
-
-void ethernet_task() {
-    Serial.println("ethernet_task running");
-    // Add Ethernet logic (requires Ethernet library/hardware)
-}
-
-void API_task() {
-    Serial.println("API_task running");
-    // e.g., Send periodic data to cloud API
-}
-
-void BLE_task() {
-    Serial.println("BLE_task running");
-    // Add BLE advertising or connection logic
-}
