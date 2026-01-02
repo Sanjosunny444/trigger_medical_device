@@ -1,18 +1,25 @@
-void connectivity_task() {
-    Serial.println("connectivity_task running");
 
-    if(Serial.available() > 0){
-        if(Serial.read() == '1'){
-            //clear ssid and password for testing
-            NVS.setString("wifi_ssid", "");
-            NVS.setString("wifi_password", "");
+
+
+
+void connectivity_task() {
+    if(device_state.connection_state == not_connected || device_state.connection_state == wifi_connection && WiFi.status() != WL_CONNECTED ){ //if not set or wifi
+        device_state.connection_state = wifi_connection;// default to wifi
+        //check if wifi task is already enabled
+        if(!tWiFi.isEnabled()){
+            tWiFi.enable();
         }
+    }else if(device_state.connection_state == ethernet_connection){
+        
+        tWiFi.disable();
+        device_state.connection_state = 2;
+        tEthernet.enable();
     }
     // Coordination logic (e.g., check overall connectivity state)
 }
 
 void wifi_task() {
-    Serial.println("wifi_task running");
+    //Serial.println("wifi_task running");
     if (WiFi.status() != WL_CONNECTED) {
         if(!is_wifi_initialized ){
             if(wait_for_10_seconds == 0){
@@ -34,15 +41,24 @@ void wifi_intialize() {
     String password = NVS.getString("wifi_password");
     Serial.println("wifi ssid and password: " + ssid + " " + password);
     //check if ssid and password existing in NVS
-    if (ssid != "" && password != "") {
+    if(wait_for_10_seconds != 0 && (ssid != "" || password != "")){
+        wait_for_10_seconds --;
+    }else if(WiFi.status() != WL_CONNECTED){
+        device_state.connection_state = ethernet_connection;
+        Serial.println("switching to ethernet state as wifi  not connected");
+        startAPMode();
+    }
+    if (ssid != "" && password != "" && wait_for_10_seconds == 0) {
         WiFi.mode(WIFI_STA);
         WiFi.begin(ssid.c_str(), password.c_str());
         Serial.print("Connecting to WiFi ");
         wait_for_10_seconds = 10;
-    }else{
+    }else if(wait_for_10_seconds == 0){
         Serial.println("No wifi credentials found in NVS");
         is_wifi_initialized = true;
         startAPMode();
+        Serial.println("swiasdching to ethernet state");
+        device_state.connection_state = ethernet_connection;
     }
 }
 
@@ -51,6 +67,7 @@ void ethernet_task() {
     // Add Ethernet logic (requires Ethernet library/hardware)
 }
 void startAPMode() {
+    Serial.println("Starting AP mode...");
     inAPMode = true;
     WiFi.mode(WIFI_AP);
     String password_for_AP = "sanjo@123";
@@ -73,6 +90,7 @@ void startAPMode() {
                 "</body></html>");
 
             delay(2000);
+            device_state.connection_state = wifi_connection;
             ESP.restart(); // Reboot to apply new credentials
         } else {
             server.send(400, "text/plain", "Missing SSID or password");
