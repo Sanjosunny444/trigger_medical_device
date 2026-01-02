@@ -3,14 +3,16 @@
 
 
 void connectivity_task() {
-    if(device_state.connection_state == not_connected || device_state.connection_state == wifi_connection && WiFi.status() != WL_CONNECTED ){ //if not set or wifi
+    LOG("connectivity_task running");
+    if(device_state.connection_state == not_connected || device_state.connection_state == wifi_connection){ //if not set or wifi
         device_state.connection_state = wifi_connection;// default to wifi
         //check if wifi task is already enabled
         if(!tWiFi.isEnabled()){
             tWiFi.enable();
         }
     }else if(device_state.connection_state == ethernet_connection){
-        
+        LOG("switching to ethernet state");
+        LOG("device_state.connection_state: %d", device_state.connection_state);
         tWiFi.disable();
         device_state.connection_state = 2;
         tEthernet.enable();
@@ -43,7 +45,7 @@ void wifi_intialize() {
     //check if ssid and password existing in NVS
     if(wait_for_10_seconds != 0 && (ssid != "" || password != "")){
         wait_for_10_seconds --;
-    }else if(WiFi.status() != WL_CONNECTED){
+    }else if(WiFi.status() != WL_CONNECTED && wait_for_10_seconds == 0 && is_wifi_initialized){
         device_state.connection_state = ethernet_connection;
         Serial.println("switching to ethernet state as wifi  not connected");
         startAPMode();

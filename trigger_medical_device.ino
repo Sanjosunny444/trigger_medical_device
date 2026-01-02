@@ -9,11 +9,11 @@ Task tTime(2000, TASK_FOREVER, &Time_Task, &ts, false);
 
 void setup() {
     Serial.begin(115200);  // Use 115200 for reliable logging
-    Serial.println("Starting setup...");
+    LOG("Setup started.");
     NVS.begin();      
     tBLE.enable();
     tConnectivity.enable(); 
-    Serial.println("Setup complete.");
+    LOG("Setup completed.");
 }
 
 void loop() {
