@@ -31,6 +31,8 @@ bool is_wifi_initialized = false;
 
 //int declarations
 int wait_for_10_seconds = 0;
+uint8_t wait_for_10_seconds_2 = 0;
+uint8_t wait_for_10_seconds_3 = 0;
 
 //charecters declarations
 const char server_client[] = "jsonplaceholder.typicode.com";
@@ -40,11 +42,16 @@ const char server_client[] = "jsonplaceholder.typicode.com";
 //                             const char* method, const char* path, const char* contentType, const char* body);
 
 void init_time_logic();
+void wifi_intialize();
+void startAPMode();
+void handleRoot();
 
 //enum and struct declarations
 enum {not_connected, wifi_connection, ethernet_connection};
+enum {not_synced, synced,server_synced};
 struct state_managment{
     uint8_t connection_state = not_connected;
+    uint8_t time_sync_status = false; 
 };
 
 state_managment device_state;

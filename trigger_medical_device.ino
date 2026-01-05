@@ -5,7 +5,7 @@ Task tWiFi(2000, TASK_FOREVER, &wifi_task, &ts, false);
 Task tEthernet(2000, TASK_FOREVER, &ethernet_task, &ts, false);
 Task tAPI(2000, TASK_FOREVER, &API_task, &ts, false);
 Task tBLE(2000, TASK_FOREVER, &BLE_task, &ts, false);
-Task tTime(2000, TASK_FOREVER, &Time_Task, &ts, false);
+Task tTime(1000, TASK_FOREVER, &Time_Task, &ts, false);
 
 void setup() {
     Serial.begin(115200);  // Use 115200 for reliable logging

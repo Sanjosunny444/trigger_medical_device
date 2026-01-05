@@ -12,9 +12,33 @@ void BLE_task() {
     // Add BLE advertising or connection logic
 }
 
-
+uint8_t wait_few_seconds_to_init_again = 10;
 void Time_Task() {
-    
+    if(device_state.time_sync_status == not_synced && !isTimeSynchronized()){
+        init_time_logic();
+        device_state.time_sync_status = synced;
+    }
+    if(isTimeSynchronized()){
+        LOG("time ok");
+        if(device_state.time_sync_status == synced){
+            device_state.time_sync_status = server_synced;
+            LOG("server synced");
+             time_t now = time(nullptr);
+            // SSLClient expects: days since 0000-01-01 (proleptic Gregorian)
+            // Unix epoch (1970-01-01) = day 719528
+            uint32_t days = now / 86400UL + 719528UL;
+            uint32_t seconds = now % 86400UL;
+            client.setVerificationTime(days, seconds);
+        }
+    }
+    //else{
+    //     LOG("time not ok");
+    //     if(wait_few_seconds_to_init_again != 0){
+    //         wait_few_seconds_to_init_again --;
+    //     }else{
+    //         init_time_logic();
+    //     }
+    // }
 }
 
 void init_time_logic() {

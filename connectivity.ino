@@ -11,27 +11,21 @@ void connectivity_task() {
             tWiFi.enable();
         }
     }else if(device_state.connection_state == ethernet_connection){
-        LOG("switching to ethernet state");
-        LOG("device_state.connection_state: %d", device_state.connection_state);
+        LOG("switching to ethernet state at connectivity task");
         tWiFi.disable();
         device_state.connection_state = 2;
         tEthernet.enable();
     }
 }
-
 void wifi_task() {
     //Serial.println("wifi_task running");
     if (WiFi.status() != WL_CONNECTED) {
-        if(!is_wifi_initialized ){
-            if(wait_for_10_seconds == 0){
             wifi_intialize();
-            }else{
-                Serial.print(".");
-                wait_for_10_seconds--;
-            }
-        }
     }else{
         Serial.println("Connected to WiFi");
+        if(!tTime.isEnabled()){
+            tTime.enable();
+        }
         is_wifi_initialized = true;
         inAPMode = false;
     }
@@ -41,25 +35,29 @@ void wifi_intialize() {
     String ssid = NVS.getString("wifi_ssid");
     String password = NVS.getString("wifi_password");
     Serial.println("wifi ssid and password: " + ssid + " " + password);
-    //check if ssid and password existing in NVS
-    if(wait_for_10_seconds != 0 && (ssid != "" || password != "")){
-        wait_for_10_seconds --;
-    }else if(WiFi.status() != WL_CONNECTED && wait_for_10_seconds == 0 && is_wifi_initialized){
-        device_state.connection_state = ethernet_connection;
-        Serial.println("switching to ethernet state as wifi  not connected");
+    if(ssid == "" || password == ""){ //case 1 : no wifi credentials -- go to ap mode and switch to ethernet 
+    //ap mode will handle if in future wifi credentials are added (systems restarts)
         startAPMode();
+        is_wifi_initialized = false;
+        device_state.connection_state = ethernet_connection;
+        return;
     }
-    if (ssid != "" && password != "" && wait_for_10_seconds == 0) {
+    //case 2: wifi credentials found but wifi need time to connect
+    //initilise with begin and then wait for 10 seconds if not connected then switch to ethernet
+    if ( !is_wifi_initialized ){
         WiFi.mode(WIFI_STA);
         WiFi.begin(ssid.c_str(), password.c_str());
+        is_wifi_initialized = true;
         LOG("Connecting to WiFi ");
         wait_for_10_seconds = 10;
-    }else if(wait_for_10_seconds == 0){
-        LOG("No wifi credentials found in NVS");
-        is_wifi_initialized = true;
-        startAPMode();
-        LOG("swiasdching to ethernet state");
-        device_state.connection_state = ethernet_connection;
+    }else{
+        wait_for_10_seconds --;
+        LOG("wait_for_10_seconds: %d", wait_for_10_seconds);
+        if(wait_for_10_seconds == 0){
+            device_state.connection_state = ethernet_connection;
+            Serial.println("switching to ethernet state as wifi  not connected");
+            startAPMode();
+        }
     }
 }
 
