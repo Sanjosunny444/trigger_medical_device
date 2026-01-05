@@ -17,7 +17,6 @@ void connectivity_task() {
         device_state.connection_state = 2;
         tEthernet.enable();
     }
-    // Coordination logic (e.g., check overall connectivity state)
 }
 
 void wifi_task() {
@@ -53,23 +52,23 @@ void wifi_intialize() {
     if (ssid != "" && password != "" && wait_for_10_seconds == 0) {
         WiFi.mode(WIFI_STA);
         WiFi.begin(ssid.c_str(), password.c_str());
-        Serial.print("Connecting to WiFi ");
+        LOG("Connecting to WiFi ");
         wait_for_10_seconds = 10;
     }else if(wait_for_10_seconds == 0){
-        Serial.println("No wifi credentials found in NVS");
+        LOG("No wifi credentials found in NVS");
         is_wifi_initialized = true;
         startAPMode();
-        Serial.println("swiasdching to ethernet state");
+        LOG("swiasdching to ethernet state");
         device_state.connection_state = ethernet_connection;
     }
 }
 
 void ethernet_task() {
-    Serial.println("ethernet_task running");
+    LOG("ethernet_task running");
     // Add Ethernet logic (requires Ethernet library/hardware)
 }
 void startAPMode() {
-    Serial.println("Starting AP mode...");
+    LOG("Starting AP mode...");
     inAPMode = true;
     WiFi.mode(WIFI_AP);
     String password_for_AP = "sanjo@123";
@@ -100,7 +99,7 @@ void startAPMode() {
     });
 
     server.begin();
-    Serial.println("AP mode started. Connect to 'ESP32-Setup' and visit 192.168.4.1");
+    LOG("AP mode started. Connect to 'ESP32-Setup' and visit 192.168.4.1");
 }
 
 void handleRoot() {
