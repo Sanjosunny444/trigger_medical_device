@@ -108,7 +108,7 @@ void registerDevice() {
     char body[256];
     serializeJson(doc, body);
     LOG(body);
-    sendHttpRequest(client, API_HOST, 443, "POST", "/api/v1/users/register", "application/json", body);
+    sendHttpRequest(client, device_essentials.API_HOST, 443, "POST", "/api/v1/users/register", "application/json", body);
 }
 
 //{"macId":"A8:42:E3:5B:12:28","Rssi":-58,"ssid":"AiZo_TeQ","timestamp":"2026-01-06T13:56:030Z"}
@@ -116,7 +116,7 @@ void registerDevice() {
 void callNextPatient() {
     StaticJsonDocument<128> doc;
     doc["command"] = "callnext";
-    doc["currentToken"] = currentToken;
+    doc["currentToken"] = device_state.token_number;    
     doc["macId"] = mac;
     char buffer[27];
     getCurrentDateTimeISO8601(buffer);
@@ -125,13 +125,13 @@ void callNextPatient() {
     char body[128];
     serializeJson(doc, body);
     LOG(body);
-    sendHttpRequest(client, API_HOST, 443, "GET", "/api/v1/users/callnext", nullptr, nullptr);
+    sendHttpRequest(client, device_essentials.API_HOST, 443, "GET", "/api/v1/users/callnext", nullptr, nullptr);
 }
 
 void recallToken() {
     StaticJsonDocument<128> doc;
     doc["command"] = "recalltoken";
-    doc["currentToken"] = currentToken;
+    doc["currentToken"] = device_state.token_number;
     doc["macId"] = mac;
     char buffer[27];
     getCurrentDateTimeISO8601(buffer);
@@ -139,7 +139,7 @@ void recallToken() {
     char body[128];
     serializeJson(doc, body);
     LOG(body);
-    sendHttpRequest(client, API_HOST, 443, "POST", "/api/v1/users/recalltoken", "application/json", body);
+    sendHttpRequest(client, device_essentials.API_HOST, 443, "POST", "/api/v1/users/recalltoken", "application/json", body);
 }
 
 /*

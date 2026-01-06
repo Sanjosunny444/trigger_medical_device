@@ -35,8 +35,7 @@ int wait_for_10_seconds = 0;
 uint8_t wait_for_10_seconds_2 = 0;
 
 //charecters declarations
-const char server_client[] = "jsonplaceholder.typicode.com";
-const char API_HOST[] = "project-app-backend-z4hg.onrender.com";
+const char server_client[] = "jsonplaceholder.typicode.com";//for test
 
 //function declarations
 static void sendHttpRequest(SSLClient& httpClient, const char* host, uint16_t port,
@@ -59,9 +58,17 @@ const int recall_token_pin = 22;
 struct state_managment{
     uint8_t connection_state = not_connected;
     uint8_t time_sync_status = false; 
+    uint32_t token_number = 0;
 };
 
 state_managment device_state;
+
+struct essentials_to_be_saved{
+    char API_HOST[128] = "project-app-backend-z4hg.onrender.com";
+};
+
+essentials_to_be_saved device_essentials;
+    
 
 //LOG mangament
 #define debug 1
