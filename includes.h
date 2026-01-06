@@ -10,6 +10,7 @@
 #include <time.h>          // For NTP/time
 #include <SSLClient.h>
 #include "trust_anchors.h"
+#include <ArduinoJson.h>
 
 // Task function declarations
 void connectivity_task();
@@ -32,10 +33,10 @@ bool is_wifi_initialized = false;
 //int declarations
 int wait_for_10_seconds = 0;
 uint8_t wait_for_10_seconds_2 = 0;
-uint8_t wait_for_10_seconds_3 = 0;
 
 //charecters declarations
 const char server_client[] = "jsonplaceholder.typicode.com";
+const char API_HOST[] = "project-app-backend-z4hg.onrender.com";
 
 //function declarations
 static void sendHttpRequest(SSLClient& httpClient, const char* host, uint16_t port,
@@ -45,6 +46,7 @@ void init_time_logic();
 void wifi_intialize();
 void startAPMode();
 void handleRoot();
+void registerDevice();
 
 //enum and struct declarations
 enum {not_connected, wifi_connection, ethernet_connection};

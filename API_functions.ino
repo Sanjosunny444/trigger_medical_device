@@ -1,6 +1,5 @@
 void API_task() {
-    
-    // e.g., Send periodic data to cloud API
+    //
 }
 
 static void sendHttpRequest(SSLClient& httpClient,
@@ -79,3 +78,79 @@ static void sendHttpRequest(SSLClient& httpClient,
     httpClient.stop();
     Serial.println("\n[HTTP DONE]");
 }
+
+
+String mac = WiFi.macAddress();
+uint32_t currentToken = 0;
+
+void registerDevice() {
+    LOG("registering device");
+    int8_t rssi = WiFi.RSSI();
+    String ssid = WiFi.SSID();
+    StaticJsonDocument<256> doc;
+    doc["macId"] = mac;
+    doc["Rssi"] = rssi;
+    doc["ssid"] = ssid;
+    char buffer[27];
+    getCurrentDateTimeISO8601(buffer);
+    doc["timestamp"] = buffer;
+    char body[256];
+    serializeJson(doc, body);
+    LOG(body);
+    sendHttpRequest(client, API_HOST, 443, "POST", "/api/v1/users/register", "application/json", body);
+}
+
+//{"macId":"A8:42:E3:5B:12:28","Rssi":-58,"ssid":"AiZo_TeQ","timestamp":"2026-01-06T13:56:030Z"}
+
+void callNextPatient() {
+    StaticJsonDocument<128> doc;
+    doc["currentToken"] = currentToken;
+    doc["macId"] = mac;
+    char buffer[27];
+    getCurrentDateTimeISO8601(buffer);
+    doc["timestamp"] = buffer;
+
+    char body[128];
+    serializeJson(doc, body);
+    sendHttpRequest(client, server_client, 443, "GET", "/callnext", nullptr, nullptr);
+}
+
+void recallToken() {
+    StaticJsonDocument<128> doc;
+    doc["currentToken"] = currentToken;
+    doc["macId"] = mac;
+    char buffer[27];
+    getCurrentDateTimeISO8601(buffer);
+    doc["timestamp"] = buffer;
+    char body[128];
+    serializeJson(doc, body);
+
+    sendHttpRequest(client, server_client, 443, "POST", "/recalltoken", "application/json", body);
+}
+
+/*
+
+//dummy json 
+1.register
+{
+    "mac": "mac",
+    "rssi": "rssi",
+    "ssid": "ssid",
+    "timestamp": "timestamp"
+}
+
+2.call next patient
+{
+    "currentToken": "currentToken",
+    "mac": "mac",
+    "timestamp": "timestamp"
+}
+
+3.recall token
+{
+    "currentToken": "currentToken",
+    "mac": "mac",
+    "timestamp": "timestamp"
+}
+
+*/

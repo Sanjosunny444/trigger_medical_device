@@ -19,7 +19,7 @@ void Time_Task() {
         device_state.time_sync_status = synced;
     }
     if(isTimeSynchronized()){
-        LOG("time ok");
+        //LOG("time ok");
         if(device_state.time_sync_status == synced){
             device_state.time_sync_status = server_synced;
             LOG("server synced");
@@ -31,17 +31,36 @@ void Time_Task() {
             client.setVerificationTime(days, seconds);
             //tAPI.enable();
             sendHttpRequest(client, server_client, 443, "GET", "/posts/1", nullptr, nullptr);
+            registerDevice();
         }
     }
     else{
         LOG("time not ok");
         if(wait_few_seconds_to_init_again != 0){
             wait_few_seconds_to_init_again --;
+            //LOG("wait_few_seconds_to_init_again: %d", wait_few_seconds_to_init_again);
         }else{
+            //LOG("init time logic");
             init_time_logic();
+            wait_few_seconds_to_init_again = 10;
         }
     }
 }
+
+void getCurrentDateTimeISO8601(char* buffer) {
+    time_t now = time(nullptr);
+    struct tm tm_local;
+    localtime_r(&now, &tm_local);  // Local time = IST (because of configTime)
+
+    sprintf(buffer, "%04d-%02d-%02dT%02d:%02d:%02d0Z",
+            tm_local.tm_year + 1900,
+            tm_local.tm_mon + 1,
+            tm_local.tm_mday,
+            tm_local.tm_hour,
+            tm_local.tm_min,
+            tm_local.tm_sec);
+}
+
 
 void init_time_logic() {
     configTime(19800, 0, "pool.ntp.org", "time.google.com");
