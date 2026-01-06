@@ -27,7 +27,7 @@ void wifi_task() {
     if (WiFi.status() != WL_CONNECTED) {
             wifi_intialize();
     }else{
-        Serial.println("Connected to WiFi");
+        // Serial.println("Connected to WiFi");
         if(!tTime.isEnabled()){
             tTime.enable();
         }

@@ -1,5 +1,15 @@
 void API_task() {
     //
+    if(digitalRead(recall_token_pin) == LOW){
+        recallToken();
+    }else if(digitalRead(next_token_pin) == LOW){
+        callNextPatient();
+    }
+    // }else if(digitalRead(next_token_pin) == HIGH){
+    //     LOG("next token not pressed");
+    // }else if(digitalRead(recall_token_pin) == HIGH){
+    //     LOG("recall token not pressed");
+    // }
 }
 
 static void sendHttpRequest(SSLClient& httpClient,
@@ -88,6 +98,7 @@ void registerDevice() {
     int8_t rssi = WiFi.RSSI();
     String ssid = WiFi.SSID();
     StaticJsonDocument<256> doc;
+    doc["command"] = "register";
     doc["macId"] = mac;
     doc["Rssi"] = rssi;
     doc["ssid"] = ssid;
@@ -104,6 +115,7 @@ void registerDevice() {
 
 void callNextPatient() {
     StaticJsonDocument<128> doc;
+    doc["command"] = "callnext";
     doc["currentToken"] = currentToken;
     doc["macId"] = mac;
     char buffer[27];
@@ -112,11 +124,13 @@ void callNextPatient() {
 
     char body[128];
     serializeJson(doc, body);
-    sendHttpRequest(client, server_client, 443, "GET", "/callnext", nullptr, nullptr);
+    LOG(body);
+    sendHttpRequest(client, API_HOST, 443, "GET", "/api/v1/users/callnext", nullptr, nullptr);
 }
 
 void recallToken() {
     StaticJsonDocument<128> doc;
+    doc["command"] = "recalltoken";
     doc["currentToken"] = currentToken;
     doc["macId"] = mac;
     char buffer[27];
@@ -124,8 +138,8 @@ void recallToken() {
     doc["timestamp"] = buffer;
     char body[128];
     serializeJson(doc, body);
-
-    sendHttpRequest(client, server_client, 443, "POST", "/recalltoken", "application/json", body);
+    LOG(body);
+    sendHttpRequest(client, API_HOST, 443, "POST", "/api/v1/users/recalltoken", "application/json", body);
 }
 
 /*

@@ -51,6 +51,11 @@ void registerDevice();
 //enum and struct declarations
 enum {not_connected, wifi_connection, ethernet_connection};
 enum {not_synced, synced,server_synced};
+
+//constants pins for triggers (as switches, buttons etc)
+const int next_token_pin = 21;
+const int recall_token_pin = 22;
+
 struct state_managment{
     uint8_t connection_state = not_connected;
     uint8_t time_sync_status = false; 
