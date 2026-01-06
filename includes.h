@@ -38,8 +38,8 @@ uint8_t wait_for_10_seconds_3 = 0;
 const char server_client[] = "jsonplaceholder.typicode.com";
 
 //function declarations
-// static void sendHttpRequest(SSLClient& httpClient, const char* host, uint16_t port,
-//                             const char* method, const char* path, const char* contentType, const char* body);
+static void sendHttpRequest(SSLClient& httpClient, const char* host, uint16_t port,
+                            const char* method, const char* path, const char* contentType, const char* body);
 
 void init_time_logic();
 void wifi_intialize();

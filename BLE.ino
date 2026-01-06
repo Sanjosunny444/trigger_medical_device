@@ -29,6 +29,8 @@ void Time_Task() {
             uint32_t days = now / 86400UL + 719528UL;
             uint32_t seconds = now % 86400UL;
             client.setVerificationTime(days, seconds);
+            //tAPI.enable();
+            sendHttpRequest(client, server_client, 443, "GET", "/posts/1", nullptr, nullptr);
         }
     }
     else{
