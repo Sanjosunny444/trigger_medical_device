@@ -9,6 +9,11 @@ void connectivity_task() {
         //check if wifi task is already enabled
         if(!tWiFi.isEnabled()){
             tWiFi.enable();
+            wait_for_10_seconds = 0;
+            is_wifi_initialized = false;
+        }
+        if(tEthernet.isEnabled()){
+          tEthernet.disable();  
         }
     }else if(device_state.connection_state == ethernet_connection){
         LOG("switching to ethernet state at connectivity task");
@@ -61,8 +66,16 @@ void wifi_intialize() {
     }
 }
 
-void ethernet_task() {
-    LOG("ethernet_task running");
+void ethernet_task() { //cuurently a dummy task
+    LOG("ethernet_task running ");
+    if(wait_for_10_seconds_2 <10){
+        LOG("wait_for_10_seconds_2: %d ", wait_for_10_seconds_2);
+        wait_for_10_seconds_2 ++;
+    }else{
+        device_state.connection_state = wifi_connection;
+        Serial.println("switching to wifi state as ethernet not connected at ethernet task");
+        tEthernet.disable();
+    }
     // Add Ethernet logic (requires Ethernet library/hardware)
 }
 void startAPMode() {

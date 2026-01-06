@@ -31,14 +31,14 @@ void Time_Task() {
             client.setVerificationTime(days, seconds);
         }
     }
-    //else{
-    //     LOG("time not ok");
-    //     if(wait_few_seconds_to_init_again != 0){
-    //         wait_few_seconds_to_init_again --;
-    //     }else{
-    //         init_time_logic();
-    //     }
-    // }
+    else{
+        LOG("time not ok");
+        if(wait_few_seconds_to_init_again != 0){
+            wait_few_seconds_to_init_again --;
+        }else{
+            init_time_logic();
+        }
+    }
 }
 
 void init_time_logic() {
