@@ -3,7 +3,7 @@
 
 
 void connectivity_task() {
-    LOG("connectivity_task running");
+    //LOG("connectivity_task running");
     if(device_state.connection_state == not_connected || device_state.connection_state == wifi_connection){ //if not set or wifi
         device_state.connection_state = wifi_connection;// default to wifi
         //check if wifi task is already enabled

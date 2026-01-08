@@ -59,6 +59,7 @@ struct state_managment{
     uint8_t connection_state = not_connected;
     uint8_t time_sync_status = false; 
     uint32_t token_number = 0;
+    uint32_t counter_number = 0;
 };
 
 state_managment device_state;

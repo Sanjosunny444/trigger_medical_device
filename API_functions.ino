@@ -20,22 +20,18 @@ static void sendHttpRequest(SSLClient& httpClient,
                             const char* contentType,
                             const char* body) {
 
-    Serial.println("\n[" + String(method) + " URL] https://" + host + path);
-
     httpClient.setTimeout(15000);
 
     if (!httpClient.connect(host, port)) {
-        Serial.println("[HTTP] Connection failed");
         return;
     }
 
-    // ---- Send request ----
     httpClient.printf("%s %s HTTP/1.1\r\n", method, path);
     httpClient.printf("Host: %s\r\n", host);
     httpClient.println("User-Agent: ESP32-SSLClient");
-    httpClient.println("Accept: */*");
-    httpClient.println("Connection: close");   // ⭐ IMPORTANT
-    
+    httpClient.println("Accept: application/json");
+    httpClient.println("Connection: close");
+
     if (body && body[0]) {
         httpClient.printf("Content-Type: %s\r\n",
                           contentType ? contentType : "application/json");
@@ -47,100 +43,102 @@ static void sendHttpRequest(SSLClient& httpClient,
         httpClient.println();
     }
 
-    httpClient.flush();
-    Serial.println("[HTTP SEND] ok");
+    char response[1024];
+    size_t respLen = 0;
+    bool bodyStarted = false;
 
-    // ---- Read response ----
     uint32_t lastData = millis();
-    bool headersEnded = false;
-    char statusLine[96] = {0};
-    uint8_t idx = 0;
-    uint32_t headerMatch = 0;
-
-    while (millis() - lastData < 5000) {   // ⏱ max wait 5 sec
+    while (millis() - lastData < 5000) {
         while (httpClient.available()) {
             char c = httpClient.read();
             lastData = millis();
 
-            if (!headersEnded) {
-                if (c == '\n' && idx < sizeof(statusLine) - 1) {
-                    statusLine[idx] = '\0';
-                    Serial.println("[HTTP RESPONSE] " + String(statusLine));
-                }
-                if (c != '\r' && idx < sizeof(statusLine) - 1) {
-                    statusLine[idx++] = c;
-                }
-
-                headerMatch = (headerMatch << 8) | (uint8_t)c;
-                if (headerMatch == 0x0D0A0D0AUL) {
-                    headersEnded = true;
-                    Serial.println("[ BODY ]");
+            if (!bodyStarted) {
+                static uint32_t match = 0;
+                match = (match << 8) | (uint8_t)c;
+                if (match == 0x0D0A0D0AUL) {
+                    bodyStarted = true;
                 }
             } else {
-                Serial.write(c);
-                handle_incoming_data(c);
+                if (respLen < sizeof(response) - 1) {
+                    response[respLen++] = c;
+                }
             }
         }
-
         if (!httpClient.connected()) break;
-        delay(5);
     }
 
     httpClient.stop();
-    Serial.println("\n[HTTP DONE]");
+    response[respLen] = '\0';   // ✅ null-terminate
+
+    // ---- Remove chunk size line (e.g. "2c\r\n") ----
+    char* jsonStart = strchr(response, '\n');
+    if (jsonStart) {
+        jsonStart++; // skip newline
+    } else {
+        jsonStart = response;
+    }
+
+    // ---- Remove trailing "\n0" or "\r\n0" ----
+    char* endMarker = strstr(jsonStart, "\n0");
+    if (endMarker) {
+        *endMarker = '\0';
+    }
+
+    process_json(jsonStart);
 }
+//{"command":"register_device","message":"Device registered successfully"}
+//{ command : 'call_next', message: 'Patient called successfully', token_number: token_number + 1 });
+void process_json(const char* json) {
+    LOG("\njson:\n%s\n", json);
 
-void handle_incoming_data(char c) {
-    static String chunkLine = "";
-    static int chunkSize = -1;
-    static int bytesRead = 0;
-    static String responseBody = "";
+    StaticJsonDocument<2048> doc;
+    DeserializationError err = deserializeJson(doc, json);
 
-    // Reading chunk size line
-    if (chunkSize < 0) {
-        if (c == '\n') {
-            chunkSize = strtol(chunkLine.c_str(), NULL, 16);
-            chunkLine = "";
-            bytesRead = 0;
-
-            if (chunkSize == 0) {
-                // End of body
-                Serial.println("\n[JSON COMPLETE]");
-                Serial.println(responseBody);
-                process_json(responseBody);
-            }
-        } else if (c != '\r') {
-            chunkLine += c;
-        }
+    if (err) {
+        LOG("JSON parse failed: %s", err.c_str());
         return;
     }
 
-    // Reading chunk data
-    if (bytesRead < chunkSize) {
-        responseBody += c;
-        bytesRead++;
+    // Check if command exists
+    if (!doc.containsKey("command")) {
+        LOG("No command field in JSON");
         return;
     }
 
-    // Skip trailing CRLF after chunk
-    if (bytesRead >= chunkSize) {
-        if (c == '\n') {
-            chunkSize = -1;
-        }
+    const char* command = doc["command"];
+    if (!command) {
+        LOG("command is null");
+        return;
+    }
+
+    LOG("command: %s", command);
+
+    if (strcmp(command, "register") == 0) {
+        LOG("Device registered successfully");
+
+    } else if (strcmp(command, "callnext") == 0) {
+        device_state.token_number   = doc["token_number"] | 0;
+        device_state.counter_number = doc["counter_number"] | 0;
+        LOG("next patient called");
+        LOG("token and counter is : %d %d",
+            device_state.token_number,
+            device_state.counter_number);
+
+    } else if (strcmp(command, "recalltoken") == 0) {
+        device_state.token_number   = doc["token_number"] | 0;
+        device_state.counter_number = doc["counter_number"] | 0;
+        LOG("token recalled");
+        LOG("token and counter is : %d %d",
+            device_state.token_number,
+            device_state.counter_number);
+
+    } else {
+        LOG("unknown command: %s", command);
     }
 }
-void process_json(const String& json) {
-    Serial.println("[PROCESSING JSON]");
-    Serial.println(json);
 
-    // Example (ArduinoJson)
-    /*
-    StaticJsonDocument<256> doc;
-    deserializeJson(doc, json);
-    const char* msg = doc["message"];
-    int id = doc["id"];
-    */
-}
+
 
 
 String mac = WiFi.macAddress();
