@@ -78,6 +78,7 @@ static void sendHttpRequest(SSLClient& httpClient,
                 }
             } else {
                 Serial.write(c);
+                handle_incoming_data(c);
             }
         }
 
@@ -87,6 +88,58 @@ static void sendHttpRequest(SSLClient& httpClient,
 
     httpClient.stop();
     Serial.println("\n[HTTP DONE]");
+}
+
+void handle_incoming_data(char c) {
+    static String chunkLine = "";
+    static int chunkSize = -1;
+    static int bytesRead = 0;
+    static String responseBody = "";
+
+    // Reading chunk size line
+    if (chunkSize < 0) {
+        if (c == '\n') {
+            chunkSize = strtol(chunkLine.c_str(), NULL, 16);
+            chunkLine = "";
+            bytesRead = 0;
+
+            if (chunkSize == 0) {
+                // End of body
+                Serial.println("\n[JSON COMPLETE]");
+                Serial.println(responseBody);
+                process_json(responseBody);
+            }
+        } else if (c != '\r') {
+            chunkLine += c;
+        }
+        return;
+    }
+
+    // Reading chunk data
+    if (bytesRead < chunkSize) {
+        responseBody += c;
+        bytesRead++;
+        return;
+    }
+
+    // Skip trailing CRLF after chunk
+    if (bytesRead >= chunkSize) {
+        if (c == '\n') {
+            chunkSize = -1;
+        }
+    }
+}
+void process_json(const String& json) {
+    Serial.println("[PROCESSING JSON]");
+    Serial.println(json);
+
+    // Example (ArduinoJson)
+    /*
+    StaticJsonDocument<256> doc;
+    deserializeJson(doc, json);
+    const char* msg = doc["message"];
+    int id = doc["id"];
+    */
 }
 
 

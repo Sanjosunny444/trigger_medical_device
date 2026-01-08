@@ -79,4 +79,23 @@ void LOG(const char* format, ...);
 void LOG(size_t data);
 void LOG(const IPAddress& data);
 
+//spi display mangament
+#include <TFT_eSPI.h>
+#include <SPI.h>
+
+TFT_eSPI tft = TFT_eSPI();
+
+/* ================= COLOR PALETTE ================= */
+#define BG_COLOR        0x0008      // Near black blue
+#define HEADER_COLOR    0x18E3      // Dark teal
+#define CARD_BG         0x2124      // Dark grey blue
+#define PRIMARY         0x07FF      // Cyan
+#define ACCENT          0xFD20      // Orange
+#define SUCCESS         0x07E0      // Green
+#define WARNING         0xFFE0      // Yellow
+#define ERROR_COLOR     0xF800      // Red
+#define TEXT_COLOR      TFT_WHITE
+#define SUB_TEXT        0xC618      // Light grey
+#define BAR_BG          0x4A49      // Grey blue
+
 #endif // INCLUDES_H
