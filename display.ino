@@ -19,21 +19,7 @@ void drawCard(int x, int y, int w, int h) {
 
 /* ================= UI SCREENS ================= */
 
-void showWelcomeUI() {
-  tft.fillScreen(BG_COLOR);
-  drawHeader("SYSTEM STARTUP", PRIMARY);
 
-  drawCard(20, 50, 280, 140);
-
-  tft.setTextColor(PRIMARY, CARD_BG);
-  tft.drawCentreString("TOKEN DEVICE", 160, 80, 4);
-
-  tft.setTextColor(SUB_TEXT, CARD_BG);
-  tft.drawCentreString("Booting firmware...", 160, 120, 2);
-
-  drawFooter("Firmware v1.0  |  Secure Mode", SUCCESS);
-  delay(3000);
-}
 
 void drawProgressBar(int percent) {
   tft.fillRoundRect(50, 150, 220, 16, 8, BAR_BG);

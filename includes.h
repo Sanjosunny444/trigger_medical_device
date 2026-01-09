@@ -99,4 +99,6 @@ TFT_eSPI tft = TFT_eSPI();
 #define SUB_TEXT        0xC618      // Light grey
 #define BAR_BG          0x4A49      // Grey blue
 
+void showWelcomeUI();
+
 #endif // INCLUDES_H

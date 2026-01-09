@@ -14,6 +14,9 @@ void setup() {
     tBLE.enable();
     tConnectivity.enable(); 
     LOG("Setup completed.");
+    tft.init();              // 🔥 REQUIRED
+    tft.setRotation(1); 
+    showWelcomeUI();
     pinMode(recall_token_pin, INPUT_PULLUP);
     pinMode(next_token_pin, INPUT_PULLUP);
 }
@@ -25,3 +28,19 @@ void loop() {
     ts.execute();  // Must be called to run enabled tasks
 }
 
+void showWelcomeUI() {
+  LOG("showWelcomeUI");
+  tft.fillScreen(BG_COLOR);
+  drawHeader("SYSTEM STARTUP", PRIMARY);
+
+  drawCard(20, 50, 280, 140);
+
+  tft.setTextColor(PRIMARY, CARD_BG);
+  tft.drawCentreString("TOKEN DEVICE", 160, 80, 4);
+
+  tft.setTextColor(SUB_TEXT, CARD_BG);
+  tft.drawCentreString("Booting firmware...", 160, 120, 2);
+
+  drawFooter("Firmware v1.0  |  Secure Mode", SUCCESS);
+  delay(3000);
+}
