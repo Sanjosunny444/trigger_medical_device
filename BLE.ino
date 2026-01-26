@@ -30,7 +30,7 @@ void Time_Task() {
             uint32_t seconds = now % 86400UL;
             client.setVerificationTime(days, seconds);
             tAPI.enable();
-            sendHttpRequest(client, server_client, 443, "GET", "/posts/1", nullptr, nullptr);
+            //sendHttpRequest(client, server_client, 443, "GET", "/posts/1", nullptr, nullptr);
             registerDevice();
         }
     }

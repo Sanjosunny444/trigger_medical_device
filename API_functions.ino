@@ -116,22 +116,41 @@ void process_json(const char* json) {
 
     if (strcmp(command, "register") == 0) {
         LOG("Device registered successfully");
+        device_state.counter_number = doc["counter_number"] | 0;
+        for (int i = 1; i <= 10; i++) {  // blink 3 times
+            showTokenShiftUI(i*10);
+            delay(100);
+        }
+        showTokenInfoCard(device_state.token_number, device_state.counter_number);
 
     } else if (strcmp(command, "callnext") == 0) {
         device_state.token_number   = doc["token_number"] | 0;
         device_state.counter_number = doc["counter_number"] | 0;
+        if(device_state.token_number == 0 && device_state.counter_number == 0){ //if token and counter are zero, then no patient is called
+            return;
+        }
         LOG("next patient called");
         LOG("token and counter is : %d %d",
             device_state.token_number,
             device_state.counter_number);
+            for (int i = 1; i <= 10; i++) {  
+            showTokenShiftUI(i*10);
+            delay(100);
+        }
+        showTokenInfoCard(device_state.token_number, device_state.counter_number);
 
     } else if (strcmp(command, "recalltoken") == 0) {
-        device_state.token_number   = doc["token_number"] | 0;
-        device_state.counter_number = doc["counter_number"] | 0;
+        // device_state.token_number   = doc["token_number"] | 0;
+        // device_state.counter_number = doc["counter_number"] | 0;
         LOG("token recalled");
         LOG("token and counter is : %d %d",
             device_state.token_number,
             device_state.counter_number);
+        // for (int i = 0 ; i <= 10; i++) {
+        //     showTokenShiftUI(i*10);
+        //     delay(100);
+        // }
+        // showTokenInfoCard(device_state.token_number, device_state.counter_number);
 
     } else {
         LOG("unknown command: %s", command);

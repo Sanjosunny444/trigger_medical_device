@@ -30,6 +30,7 @@ void wifi_task() {
         // Serial.println("Connected to WiFi");
         if(!tTime.isEnabled()){
             tTime.enable();
+            showWiFiStatusUI(true);
         }
         is_wifi_initialized = true;
         inAPMode = false;
@@ -61,6 +62,7 @@ void wifi_intialize() {
         if(wait_for_10_seconds == 0){
             device_state.connection_state = ethernet_connection;
             Serial.println("switching to ethernet state as wifi  not connected");
+            showErrorUI("Wifi not connected");
             startAPMode();
         }
     }

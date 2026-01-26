@@ -48,33 +48,37 @@ void showTokenShiftUI(int loading_state) {
 
   drawProgressBar(loading_state);
 }
-void showTokenInfoCard(const char* tokenId, const char* counter) {
+void showTokenInfoCard(uint32_t tokenId, uint32_t counter) {
+  char tokenStr[12];
+  char counterStr[12];
 
+  snprintf(tokenStr, sizeof(tokenStr), "%lu", tokenId);
+  snprintf(counterStr, sizeof(counterStr), "%lu", counter);
   // Main container
   drawHeader("TOKEN MANAGEMENT", ACCENT);
   drawCard(20, 45, 280, 155);
 
-  // Section title
+  // Counter label
   tft.setTextColor(PRIMARY, CARD_BG);
   tft.drawCentreString("COUNTER", 160, 60, 2);
 
   // Divider line
   tft.drawFastHLine(80, 75, 160, SUB_TEXT);
 
-  // Token ID
+  // Counter ID
   tft.setTextColor(TEXT_COLOR, CARD_BG);
-  tft.drawCentreString(tokenId, 160, 90, 4);
+  tft.drawCentreString(counterStr, 160, 90, 4);
 
-  // Counter label
+  // Token label
   tft.setTextColor(PRIMARY, CARD_BG);
   tft.drawCentreString("ACTIVE TOKEN", 160, 120, 2);
 
   // Counter divider
   tft.drawFastHLine(80, 135, 160, SUB_TEXT);
 
-  // Counter value
+  // token number
   tft.setTextColor(TEXT_COLOR, CARD_BG);
-  tft.drawCentreString(tokenId, 160, 150, 4);
+  tft.drawCentreString(tokenStr, 160, 150, 4);
 }
 
 
