@@ -1,15 +1,30 @@
+
+
+//adding these bools to avoid multiple triggers on button hold
+bool is_recall_button_released = true;
+bool is_next_button_released = true;
+
 void API_task() {
-    //
-    if(digitalRead(recall_token_pin) == LOW){
+    bool recallState = digitalRead(recall_token_pin);
+    bool nextState   = digitalRead(next_token_pin);
+
+    // Recall button
+    if (recallState == LOW && is_recall_button_released) {
         recallToken();
-    }else if(digitalRead(next_token_pin) == LOW){
-        callNextPatient();
+        is_recall_button_released = false;
     }
-    // }else if(digitalRead(next_token_pin) == HIGH){
-    //     LOG("next token not pressed");
-    // }else if(digitalRead(recall_token_pin) == HIGH){
-    //     LOG("recall token not pressed");
-    // }
+    if (recallState == HIGH) {
+        is_recall_button_released = true;
+    }
+
+    // Next button
+    if (nextState == LOW && is_next_button_released) {
+        callNextPatient();
+        is_next_button_released = false;
+    }
+    if (nextState == HIGH) {
+        is_next_button_released = true;
+    }
 }
 
 static void sendHttpRequest(SSLClient& httpClient,
