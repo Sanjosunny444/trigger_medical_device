@@ -33,7 +33,7 @@ void wifi_task() {
             showWiFiStatusUI(true);
         }
         is_wifi_initialized = true;
-        inAPMode = false;
+        //inAPMode = false;
     }
 }
 
@@ -84,11 +84,24 @@ void startAPMode() {
     LOG("Starting AP mode...");
     inAPMode = true;
     WiFi.mode(WIFI_AP);
-    String password_for_AP = "sanjo@123";
+    String password_for_AP = "trigger@123";
     WiFi.softAP("ESP32-Setup", password_for_AP.c_str()); // Open AP (no password)
 
     server.on("/", HTTP_GET, handleRoot);
     server.on("/", HTTP_POST, []() {
+       //check the  if the checkbox is ticked or not
+        if(server.hasArg("set_api_host")){
+                        if (server.hasArg("api_host")) {
+                String host = server.arg("api_host");
+                LOG("API host set to: " + host);
+                NVS.setString("host",host);
+                server.send(200, "text/html", 
+                "<html><body>"
+                "<h3>API host set to: " + host + "</h3>"
+                "<script>setTimeout(() => window.location.href='/', 3000);</script>"
+                "</body></html>");
+            }
+        }
         if (server.hasArg("ssid") && server.hasArg("password")) {
             String ssid = server.arg("ssid");
             String password = server.arg("password");
@@ -122,17 +135,42 @@ void handleRoot() {
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WiFi Setup</title>
-  <style>body { font-family: Arial; text-align: center; background: #f0f0f0; }</style>
+  <style>
+    body { font-family: Arial; text-align: center; background: #f0f0f0; }
+  </style>
 </head>
 <body>
   <h2>ESP32 WiFi Manager</h2>
   <form method="post">
-    <p><label>SSID:<br><input name="ssid" maxlength="30" required></label></p>
-    <p><label>Password:<br><input name="password" maxlength="30" type="password"></label></p>
+    <p>
+      <label>SSID:<br>
+      <input name="ssid" maxlength="30" required></label>
+    </p>
+
+    <p>
+      <label>Password:<br>
+      <input name="password" maxlength="30" type="password"></label>
+    </p>
+
+    <hr>
+
+    <p>
+      <label>
+        <input type="checkbox" name="set_api_host" value="1">
+        Set API Host
+      </label>
+    </p>
+
+    <p>
+      <label>API Host:<br>
+      <input name="api_host" maxlength="127"></label>
+    </p>
+
     <p><input type="submit" value="Save & Connect"></p>
   </form>
 </body>
 </html>
 )rawliteral";
+
     server.send(200, "text/html", html);
 }

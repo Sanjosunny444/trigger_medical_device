@@ -23,6 +23,7 @@ void Time_Task() {
         if(device_state.time_sync_status == synced){
             device_state.time_sync_status = server_synced;
             LOG("server synced");
+            inAPMode = false;
              time_t now = time(nullptr);
             // SSLClient expects: days since 0000-01-01 (proleptic Gregorian)
             // Unix epoch (1970-01-01) = day 719528

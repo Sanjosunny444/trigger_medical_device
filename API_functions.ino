@@ -180,12 +180,12 @@ uint32_t currentToken = 0;
 
 void registerDevice() {
     LOG("registering device");
-    int8_t rssi = WiFi.RSSI();
-    String ssid = WiFi.SSID();
+    int8_t rssi = WiFi.RSSI();// range of wifi maybe helps in debugging connectivity issues
+    String ssid = WiFi.SSID();// ssid of wifi maybe helps in load balancing if multiple APs are there.
     StaticJsonDocument<256> doc;
     doc["command"] = "register";
-    doc["macId"] = mac;
-    doc["Rssi"] = rssi;
+    doc["macId"] = mac; //mac address is string
+    doc["Rssi"] = rssi; 
     doc["ssid"] = ssid;
     char buffer[27];
     getCurrentDateTimeISO8601(buffer);
@@ -196,7 +196,7 @@ void registerDevice() {
     sendHttpRequest(client, device_essentials.API_HOST, 443, "POST", "/api/v1/users/register", "application/json", body);
 }
 
-//{"macId":"A8:42:E3:5B:12:28","Rssi":-58,"ssid":"AiZo_TeQ","timestamp":"2026-01-06T13:56:030Z"}
+//{ "command": "register", "mac": "mac", "rssi": "rssi", "ssid": "ssid", "timestamp": "timestamp" }
 
 void callNextPatient() {
     StaticJsonDocument<128> doc;
@@ -213,6 +213,8 @@ void callNextPatient() {
     sendHttpRequest(client, device_essentials.API_HOST, 443, "GET", "/api/v1/users/callnext", nullptr, nullptr);
 }
 
+// { "command": "callnext", "currentToken": "currentToken", "mac": "mac", "timestamp": "timestamp" }
+
 void recallToken() {
     StaticJsonDocument<128> doc;
     doc["command"] = "recalltoken";
@@ -226,6 +228,8 @@ void recallToken() {
     LOG(body);
     sendHttpRequest(client, device_essentials.API_HOST, 443, "POST", "/api/v1/users/recalltoken", "application/json", body);
 }
+
+// { "command": "recalltoken", "currentToken": "currentToken", "mac": "mac", "timestamp": "timestamp" }
 
 /*
 

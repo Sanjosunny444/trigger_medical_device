@@ -34,8 +34,8 @@ bool is_wifi_initialized = false;
 int wait_for_10_seconds = 0;
 uint8_t wait_for_10_seconds_2 = 0;
 
-//charecters declarations
-const char server_client[] = "jsonplaceholder.typicode.com";//for test
+// //charecters declarations
+// const char server_client[] = "jsonplaceholder.typicode.com";//for test
 
 //function declarations
 static void sendHttpRequest(SSLClient& httpClient, const char* host, uint16_t port,
@@ -65,7 +65,7 @@ struct state_managment{
 state_managment device_state;
 
 struct essentials_to_be_saved{
-    char API_HOST[128] = "project-app-backend-z4hg.onrender.com";
+    char API_HOST[128] = "";
 };
 
 essentials_to_be_saved device_essentials;

@@ -6,11 +6,16 @@ Task tEthernet(2000, TASK_FOREVER, &ethernet_task, &ts, false);
 Task tAPI(500, TASK_FOREVER, &API_task, &ts, false);
 Task tBLE(2000, TASK_FOREVER, &BLE_task, &ts, false);
 Task tTime(1000, TASK_FOREVER, &Time_Task, &ts, false);
-
+String host_dummy = "";
 void setup() {
     Serial.begin(115200);  // Use 115200 for reliable logging
     LOG("Setup started.");
-    NVS.begin();      
+    NVS.begin();    
+    NVS.getString("host", host_dummy);
+    strncpy(device_essentials.API_HOST, host_dummy.c_str(), sizeof(device_essentials.API_HOST) - 1);
+    device_essentials.API_HOST[sizeof(device_essentials.API_HOST) - 1] = '\0';
+    Serial.print("the host is :");
+    Serial.println(device_essentials.API_HOST);
     tBLE.enable();
     tConnectivity.enable(); 
     LOG("Setup completed.");
