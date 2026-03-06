@@ -54,6 +54,8 @@ enum {not_synced, synced,server_synced};
 //constants pins for triggers (as switches, buttons etc)
 const int next_token_pin = 21;
 const int recall_token_pin = 22;
+const int start_session_pin = 18;   
+const int stop_session_pin = 19;
 
 struct state_managment{
     uint8_t connection_state = not_connected;

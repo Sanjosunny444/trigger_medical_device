@@ -101,6 +101,24 @@ void showErrorUI(const char* errorMsg) {
   drawFooter("Error Code: NET-01", ERROR_COLOR);
 }
 
+void session_ended() {
+  tft.fillScreen(BG_COLOR);
+  drawHeader("SESSION ENDED", ERROR_COLOR);
+
+  drawCard(20, 45, 280, 155);
+
+  tft.setTextColor(ERROR_COLOR, CARD_BG);
+  tft.drawCentreString("!", 160, 55, 7);
+
+  tft.setTextColor(TEXT_COLOR, CARD_BG);
+  tft.drawCentreString("Session ended", 160, 120, 2);
+
+  tft.setTextColor(SUB_TEXT, CARD_BG);
+  tft.drawCentreString("click start for a new session", 160, 150, 2);
+
+  drawFooter("...", ERROR_COLOR);
+}
+
 void showWiFiStatusUI(bool connected) {
   if (connected) {
     // Optional: very subtle confirmation page
