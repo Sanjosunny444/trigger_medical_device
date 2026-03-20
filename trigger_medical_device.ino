@@ -24,6 +24,8 @@ void setup() {
     showWelcomeUI();
     pinMode(recall_token_pin, INPUT_PULLUP);
     pinMode(next_token_pin, INPUT_PULLUP);
+    pinMode(start_session_pin, INPUT_PULLUP);
+    pinMode(stop_session_pin, INPUT_PULLUP);
 }
 
 void loop() {
